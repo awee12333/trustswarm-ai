@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrustSwarm Command Center</title>
+  <style>
+    :root {
+      --primary: #DC2626;
+      --primary-soft: rgba(220, 38, 38, 0.14);
+      --secondary: #1E1E2E;
+      --accent: #F59E0B;
+      --background: #0A0A0F;
+      --surface: #1A1A2E;
+      --surface-2: #151525;
+      --surface-3: #12121d;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --line: rgba(148, 163, 184, 0.14);
+      --success: #10B981;
+      --warning: #F59E0B;
+      --error: #EF4444;
+      --info: #3B82F6;
+      --shadow: 0 4px 12px rgba(0,0,0,0.28);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --sidebar: 248px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at top right, rgba(220,38,38,0.12), transparent 22%),
+        radial-gradient(circle at 10% 20%, rgba(245,158,11,0.08), transparent 18%),
+        var(--background);
+      color: var(--text);
+      font-family: Inter, system-ui, sans-serif;
+      min-height: 100vh;
+    }
+
+    button, input, select { font: inherit; }
+    button {
+      cursor: pointer;
+      border: 0;
+      transition: 150ms ease-out;
+    }
+    :focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: var(--sidebar) 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: linear-gradient(180deg, rgba(26,26,46,0.98), rgba(18,18,29,0.98));
+      border-right: 1px solid var(--line);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(220,38,38,0.24), rgba(245,158,11,0.16));
+      border: 1px solid rgba(220,38,38,0.35);
+      box-shadow: inset 0 0 24px rgba(220,38,38,0.12);
+      font-weight: 700;
+      color: #fff;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .nav-group { display: grid; gap: 8px; }
+    .nav-title {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0 10px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 12px;
+      border-radius: 10px;
+      color: var(--text);
+      text-decoration: none;
+      background: transparent;
+      border: 1px solid transparent;
+    }
+    .nav-item:hover, .nav-item.active {
+      background: rgba(220,38,38,0.08);
+      border-color: rgba(220,38,38,0.2);
+      box-shadow: var(--shadow);
+    }
+    .nav-item small { color: var(--muted); }
+
+    .mini-panel {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .agent-mini-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .agent-mini-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      font-size: 13px;
+    }
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 8px;
+      box-shadow: 0 0 10px currentColor;
+    }
+    .ok { color: var(--success); }
+    .warn { color: var(--warning); }
+    .bad { color: var(--error); }
+    .info { color: var(--info); }
+
+    .main {
+      padding: 24px;
+      overflow: auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .header h2 {
+      margin: 0;
+      font-size: 36px;
+      line-height: 1.15;
+    }
+    .header p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      max-width: 760px;
+      line-height: 1.6;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .btn-primary, .btn-secondary {
+      min-height: 44px;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid rgba(148,163,184,0.25);
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.03); }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      border: 1px solid rgba(16,185,129,0.2);
+      background: rgba(16,185,129,0.08);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+    .pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 0 rgba(16,185,129,0.7);
+      animation: pulse 1.8s infinite;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+    .kpi-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-bottom: 16px;
+    }
+    .content-grid {
+      grid-template-columns: 1.8fr 1fr;
+      align-items: start;
+      margin-bottom: 16px;
+    }
+    .triple-grid {
+      grid-template-columns: 1.2fr 1fr 1fr;
+      align-items: start;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(26,26,46,0.98), rgba(21,21,37,0.98));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .card:hover {
+      border-color: rgba(220,38,38,0.25);
+      transform: translateY(-1px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .card-subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin: 14px 0 8px;
+    }
+    .kpi-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .trend-up { color: var(--success); }
+    .trend-alert { color: var(--warning); }
+    .trend-bad { color: var(--error); }
+
+    .sparkline {
+      width: 100%;
+      height: 52px;
+      margin-top: 14px;
+    }
+    .sparkline path.line {
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 180;
+      stroke-dashoffset: 180;
+      animation: draw 2.2s ease forwards;
+    }
+    .sparkline path.fill {
+      opacity: 0.16;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border-radius: 10px;
+      border: 1px solid rgba(148,163,184,0.08);
+      background: rgba(8,8,14,0.22);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      border-bottom: 1px solid rgba(148,163,184,0.12);
+      white-space: nowrap;
+    }
+    td {
+      padding: 14px 16px;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(148,163,184,0.08);
+      vertical-align: top;
+    }
+    tr:hover td {
+      background: rgba(220,38,38,0.035);
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 12px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-success { background: rgba(16,185,129,0.12); color: var(--success); }
+    .badge-warning { background: rgba(245,158,11,0.14); color: var(--warning); }
+    .badge-error { background: rgba(239,68,68,0.14); color: var(--error); }
+    .badge-info { background: rgba(59,130,246,0.14); color: var(--info); }
+    .badge-critical { background: rgba(220,38,38,0.18); color: #ff8b8b; }
+
+    .chart-box {
+      height: 250px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid rgba(148,163,184,0.08);
+      background:
+        linear-gradient(to top, rgba(220,38,38,0.05), transparent 50%),
+        linear-gradient(rgba(148,163,184,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,0.08) 1px, transparent 1px),
+        rgba(7,7,14,0.35);
+      background-size: 100% 100%, 100% 25%, 12.5% 100%, auto;
+    }
+    .chart-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    .legend .red::before { background: var(--primary); }
+    .legend .amber::before { background: var(--accent); }
+    .legend .blue::before { background: var(--info); }
+
+    .timeline {
+      display: grid;
+      gap: 16px;
+      position: relative;
+      padding-left: 20px;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: linear-gradient(var(--primary), rgba(245,158,11,0.3));
+    }
+    .timeline-item {
+      position: relative;
+      padding-left: 18px;
+    }
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 5px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      box-shadow: 0 0 10px rgba(220,38,38,0.45);
+    }
+    .timeline-time {
+      color: var(--accent);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .timeline-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .timeline-text {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .agent-panel {
+      display: grid;
+      gap: 12px;
+    }
+    .agent-row {
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(148,163,184,0.08);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .agent-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .agent-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .agent-meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148,163,184,0.12);
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+    .bar > span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      animation: barGrow 1.4s ease-out forwards;
+      transform-origin: left;
+    }
+    .agent-stats {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .signal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .signal-box {
+      border: 1px solid rgba(148,163,184,0.08);
+      border-radius: 10px;
+      padding: 14px;
+      background: rgba(255,255,255,0.02);
+    }
+    .signal-box .label {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .signal-box .value {
+      margin-top: 10px;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .footer-bar {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 14px 2px 4px;
+      flex-wrap: wrap;
+    }
+
+    .scanline {
+      position: relative;
+      overflow: hidden;
+    }
+    .scanline::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent, rgba(255,255,255,0.035), transparent);
+      transform: translateY(-100%);
+      animation: sweep 6s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(16,185,129,0); }
+      100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+    }
+    @keyframes draw {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes barGrow {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    @keyframes sweep {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(100%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media (max-width: 1200px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .content-grid, .triple-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 960px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+      }
+      .main { padding: 16px; }
+      .header { flex-direction: column; }
+      .header h2 { font-size: 28px; }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .signal-grid { grid-template-columns: 1fr; }
+      .card { padding: 18px; }
+      th, td { padding: 12px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">TS</div>
+        <div>
+          <h1>TrustSwarm</h1>
+          <p>Midnight Command Center</p>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Operations</div>
+        <a class="nav-item active" href="#dashboard"><span>Dashboard</span><small>Live</small></a>
+        <a class="nav-item" href="#threat-feed"><span>Threat Feed</span><small>148 open</small></a>
+        <a class="nav-item" href="#investigations"><span>Investigations</span><small>23 active</small></a>
+        <a class="nav-item" href="#agents"><span>Agent Status</span><small>6 online</small></a>
+        <a class="nav-item" href="#settings"><span>Settings</span><small>Policy</small></a>
+      </div>
+
+      <div class="mini-panel">
+        <div class="nav-title" style="padding:0; margin-bottom:8px;">Swarm Health</div>
+        <div style="font-size:28px; font-weight:700;">99.94%</div>
+        <div class="card-subtitle">Pipeline uptime across ingestion, HNSW search, and response routing.</div>
+        <div class="agent-mini-list">
+          <div class="agent-mini-row"><span><span class="status-dot ok"></span>Ethereum Mainnet</span><strong>42 ms</strong></div>
+          <div class="agent-mini-row"><span><span class="status-dot ok"></span>Vector Search</span><strong>87 ms</strong></div>
+          <div class="agent-mini-row"><span><span class="status-dot warn"></span>Alert Queue</span><strong>11 deep</strong></div>
+          <div class="agent-mini-row"><span><span class="status-dot ok"></span>Response SLA</span><strong>1.8 s</strong></div>
+        </div>
+      </div>
+
+      <div class="mini-panel" id="settings">
+        <div class="nav-title" style="padding:0; margin-bottom:8px;">Security Policy</div>
+        <div class="card-subtitle">Auto-block wallets over risk score 92 when flash loan, laundering, or rug pull indicators align across 3+ agents.</div>
+        <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+          <span class="badge badge-error">Strict Mode</span>
+          <span class="badge badge-warning">Human Escalation</span>
+          <span class="badge badge-info">ETH Scope</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main" id="dashboard">
+      <section class="header">
+        <div>
+          <div class="live-pill"><span class="pulse"></span>Realtime multi-agent fraud detection online</div>
+          <h2>TrustSwarm Security Dashboard</h2>
+          <p>Six coordinated agents are monitoring Ethereum transactions in real time, short-circuiting low-risk flows and escalating suspicious activity into explainable, action-ready alerts in under two seconds.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn-secondary" type="button">Export incident pack</button>
+          <button class="btn-primary" type="button">Escalate critical alert</button>
+        </div>
+      </section>
+
+      <section class="grid kpi-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Transactions Scanned</div>
+              <div class="card-subtitle">24 hour normalized throughput</div>
+            </div>
+            <span class="badge badge-info">Agent 1</span>
+          </div>
+          <div class="kpi-value" id="txCount">48,216</div>
+          <div class="kpi-meta"><span>Target 50,000/day</span><span class="trend-up">+6.8%</span></div>
+          <svg class="sparkline" viewBox="0 0 200 52" aria-hidden="true">
+            <path class="fill" d="M0 42 C20 35, 35 39, 50 28 S90 18, 110 24 S145 8, 200 16 L200 52 L0 52 Z" fill="rgba(59,130,246,0.14)"></path>
+            <path class="line" d="M0 42 C20 35, 35 39, 50 28 S90 18, 110 24 S145 8, 200 16" stroke="#3B82F6"></path>
+          </svg>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Suspicious Pass Rate</div>
+              <div class="card-subtitle">Flagged by vector similarity</div>
+            </div>
+            <span class="badge badge-warning">Agent 2</span>
+          </div>
+          <div class="kpi-value" id="passRate">14.7%</div>
+          <div class="kpi-meta"><span>Expected 15% corridor</span><span class="trend-alert">+0.4%</span></div>
+          <svg class="sparkline" viewBox="0 0 200 52" aria-hidden="true">
+            <path class="fill" d="M0 34 C28 30, 48 26, 72 29 S118 16, 140 21 S175 12, 200 14 L200 52 L0 52 Z" fill="rgba(245,158,11,0.16)"></path>
+            <path class="line" d="M0 34 C28 30, 48 26, 72 29 S118 16, 140 21 S175 12, 200 14" stroke="#F59E0B"></path>
+          </svg>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Critical Alerts</div>
+              <div class="card-subtitle">Needing immediate action</div>
+            </div>
+            <span class="badge badge-critical">Priority</span>
+          </div>
+          <div class="kpi-value" id="criticalCount">19</div>
+          <div class="kpi-meta"><span>4 auto-contained</span><span class="trend-bad">+3 in 30m</span></div>
+          <svg class="sparkline" viewBox="0 0 200 52" aria-hidden="true">
+            <path class="fill" d="M0 45 C15 43, 32 40, 50 36 S90 24, 115 31 S165 7, 200 12 L200 52 L0 52 Z" fill="rgba(220,38,38,0.18)"></path>
+            <path class="line" d="M0 45 C15 43, 32 40, 50 36 S90 24, 115 31 S165 7, 200 12" stroke="#DC2626"></path>
+          </svg>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">LLM Token Burn</div>
+              <div class="card-subtitle">Current daily projection</div>
+            </div>
+            <span class="badge badge-success">8M Plan</span>
+          </div>
+          <div class="kpi-value" id="tokenCount">7.84M</div>
+          <div class="kpi-meta"><span>On track for grant budget</span><span class="trend-up">-2.0%</span></div>
+          <svg class="sparkline" viewBox="0 0 200 52" aria-hidden="true">
+            <path class="fill" d="M0 25 C18 20, 32 23, 54 18 S95 24, 120 22 S170 18, 200 21 L200 52 L0 52 Z" fill="rgba(16,185,129,0.16)"></path>
+            <path class="line" d="M0 25 C18 20, 32 23, 54 18 S95 24, 120 22 S170 18, 200 21" stroke="#10B981"></path>
+          </svg>
+        </div>
+      </section>
+
+      <section class="grid content-grid">
+        <div class="card scanline">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Threat Velocity Map</h3>
+              <div class="card-subtitle">Fraud likelihood, escalations, and containment actions over the last 12 hours.</div>
+            </div>
+            <span class="badge badge-error">Elevated threat window</span>
+          </div>
+          <div class="chart-box">
+            <svg class="chart-svg" viewBox="0 0 920 250" preserveAspectRatio="none" aria-label="Threat velocity chart">
+              <defs>
+                <linearGradient id="redFill" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(220,38,38,0.38)"/>
+                  <stop offset="100%" stop-color="rgba(220,38,38,0.02)"/>
+                </linearGradient>
+                <linearGradient id="amberFill" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(245,158,11,0.28)"/>
+                  <stop offset="100%" stop-color="rgba(245,158,11,0.02)"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,195 C55,188 80,182 120,166 C160,150 190,162 228,138 C270,112 302,126 340,98 C370,76 418,94 450,86 C493,74 536,28 584,42 C632,56 676,92 720,88 C760,84 794,58 830,46 C865,34 894,36 920,24 L920,250 L0,250 Z" fill="url(#redFill)"></path>
+              <path d="M0,205 C50,196 96,176 140,182 C188,188 228,168 272,148 C315,128 346,142 386,130 C422,120 452,98 502,102 C544,106 582,94 620,110 C666,129 708,138 760,132 C808,126 852,118 920,108 L920,250 L0,250 Z" fill="url(#amberFill)"></path>
+              <path d="M0,195 C55,188 80,182 120,166 C160,150 190,162 228,138 C270,112 302,126 340,98 C370,76 418,94 450,86 C493,74 536,28 584,42 C632,56 676,92 720,88 C760,84 794,58 830,46 C865,34 894,36 920,24" fill="none" stroke="#DC2626" stroke-width="3" stroke-linecap="round" stroke-dasharray="1800" stroke-dashoffset="1800">
+                <animate attributeName="stroke-dashoffset" from="1800" to="0" dur="3s" fill="freeze" />
+              </path>
+              <path d="M0,205 C50,196 96,176 140,182 C188,188 228,168 272,148 C315,128 346,142 386,130 C422,120 452,98 502,102 C544,106 582,94 620,110 C666,129 708,138 760,132 C808,126 852,118 920,108" fill="none" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" stroke-dasharray="1600" stroke-dashoffset="1600">
+                <animate attributeName="stroke-dashoffset" from="1600" to="0" dur="3.2s" fill="freeze" />
+              </path>
+              <path d="M0,220 C72,214 120,210 180,198 C236,186 300,192 350,174 C396,158 458,170 512,150 C570,128 624,132 690,122 C746,114 818,92 920,84" fill="none" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1400" stroke-dashoffset="1400">
+                <animate attributeName="stroke-dashoffset" from="1400" to="0" dur="3.4s" fill="freeze" />
+              </path>
+            </svg>
+          </div>
+          <div class="legend">
+            <span class="red">Critical fraud probability</span>
+            <span class="amber">Escalation volume</span>
+            <span class="blue">Automated containment</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Investigation Timeline</h3>
+              <div class="card-subtitle">Current incident: coordinated flash loan laundering attempt.</div>
+            </div>
+            <span class="badge badge-warning">INC-0427</span>
+          </div>
+          <div class="timeline" id="investigations">
+            <div class="timeline-item">
+              <div class="timeline-time">00:00:12 UTC</div>
+              <div class="timeline-title">Pattern Matcher found 0.91 similarity to historic bridge drain cluster</div>
+              <div class="timeline-text">Agent 2 correlated calldata structure, gas profile, and destination wallet graph against five known exploit sequences.</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-time">00:00:31 UTC</div>
+              <div class="timeline-title">Anomaly Detector classified behavior as flash loan laundering</div>
+              <div class="timeline-text">Agent 3 identified a novel token hop sequence designed to obscure the exit path before exchange deposit.</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-time">00:00:54 UTC</div>
+              <div class="timeline-title">Risk Score raised to 96 / Critical</div>
+              <div class="timeline-text">On-chain reputation, protocol risk, and market volatility aligned with a high-confidence exfiltration pattern.</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-time">00:01:08 UTC</div>
+              <div class="timeline-title">Response Coordinator triggered auto-freeze webhook</div>
+              <div class="timeline-text">Exchange partner channel notified, analyst queue paged, and follow-up evidence bundle generated for compliance review.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid triple-grid">
+        <div class="card" id="threat-feed">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Live Threat Feed</h3>
+              <div class="card-subtitle">Explainable fraud alerts generated by Agents 3-6.</div>
+            </div>
+            <span class="badge badge-info" id="feedTimestamp">Updated 6s ago</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Alert</th>
+                  <th>Severity</th>
+                  <th>Chain</th>
+                  <th>Risk</th>
+                  <th>Estimated Loss</th>
+                  <th>Recommended Action</th>
+                </tr>
+              </thead>
+              <tbody id="threatFeedBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" id="agents">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Agent Status</h3>
+              <div class="card-subtitle">Throughput, latency, and token utilization by agent.</div>
+            </div>
+            <span class="badge badge-success">All core services online</span>
+          </div>
+          <div class="agent-panel" id="agentPanel"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Operational Signals</h3>
+              <div class="card-subtitle">Production health indicators for today’s monitoring window.</div>
+            </div>
+            <span class="badge badge-warning">Review queue rising</span>
+          </div>
+          <div class="signal-grid">
+            <div class="signal-box">
+              <div class="label">Detection latency</div>
+              <div class="value" id="latencyMetric">1.82s</div>
+              <div class="card-subtitle">Target under 2 seconds</div>
+            </div>
+            <div class="signal-box">
+              <div class="label">False positive rate</div>
+              <div class="value" id="fpMetric">4.2%</div>
+              <div class="card-subtitle">Below 5% objective</div>
+            </div>
+            <div class="signal-box">
+              <div class="label">Escalations today</div>
+              <div class="value" id="escalationMetric">147</div>
+              <div class="card-subtitle">32 routed to humans</div>
+            </div>
+            <div class="signal-box">
+              <div class="label">Containment success</div>
+              <div class="value" id="containmentMetric">91.4%</div>
+              <div class="card-subtitle">Automated intervention efficiency</div>
+            </div>
+          </div>
+          <div style="margin-top:18px;" class="mini-panel">
+            <div class="nav-title" style="padding:0; margin-bottom:6px;">Current analyst note</div>
+            <div style="font-size:14px; line-height:1.6; color:var(--text);">Wallet cluster tied to the active incident shows rapid fan-out into newly funded relays. Recommend maintaining strict mode until exchange confirmation is received.</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer-bar">
+        <span>TrustSwarm prototype • Single-file command center UI</span>
+        <span>Source alignment: PRD pipeline, 6-agent architecture, 8M token/day plan, midnight command center visual system</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const threatFeed = [
+      {
+        id: 'TS-4821',
+        title: 'Flash loan laundering path into exchange hot wallet',
+        severity: 'Critical',
+        chain: 'Ethereum',
+        risk: 96,
+        loss: '$2.4M',
+        action: 'Block + escalate',
+        wallet: '0x9fd1...7ac2'
+      },
+      {
+        id: 'TS-4817',
+        title: 'Bridge drain mimic pattern with anomalous token hops',
+        severity: 'High',
+        chain: 'Ethereum',
+        risk: 89,
+        loss: '$780K',
+        action: 'Freeze route',
+        wallet: '0x4ab2...def9'
+      },
+      {
+        id: 'TS-4812',
+        title: 'Wash trading loop detected across fresh addresses',
+        severity: 'High',
+        chain: 'Ethereum',
+        risk: 84,
+        loss: '$315K',
+        action: 'Flag + monitor',
+        wallet: '0x2e34...aa10'
+      },
+      {
+        id: 'TS-4803',
+        title: 'Rug pull precursor from governance-controlled treasury',
+        severity: 'Medium',
+        chain: 'Ethereum',
+        risk: 73,
+        loss: '$1.1M',
+        action: 'Analyst review',
+        wallet: '0xbe71...c90f'
+      },
+      {
+        id: 'TS-4798',
+        title: 'Mixer adjacency spike with sanctioned wallet proximity',
+        severity: 'Critical',
+        chain: 'Ethereum',
+        risk: 94,
+        loss: '$920K',
+        action: 'Block + notify',
+        wallet: '0x1cc8...af72'
+      },
+      {
+        id: 'TS-4794',
+        title: 'MEV bundle abuse masking extraction sequence',
+        severity: 'Medium',
+        chain: 'Ethereum',
+        risk: 68,
+        loss: '$140K',
+        action: 'Monitor',
+        wallet: '0x84d2...110a'
+      }
+    ];
+
+    const agents = [
+      { name: 'Agent 1 · TX Ingestion', status: 'Healthy', cls: 'badge-success', latency: '42 ms', load: 96, detail: '48.2K tx normalized', tokens: '0 tokens' },
+      { name: 'Agent 2 · Pattern Matcher', status: 'Healthy', cls: 'badge-success', latency: '87 ms', load: 89, detail: 'HNSW top-5 fraud neighbors', tokens: '0 tokens' },
+      { name: 'Agent 3 · Anomaly Detector', status: 'Watch', cls: 'badge-warning', latency: '610 ms', load: 72, detail: 'Novel fraud reasoning queue increasing', tokens: '2.01M tokens' },
+      { name: 'Agent 4 · Risk Scorer', status: 'Healthy', cls: 'badge-success', latency: '534 ms', load: 67, detail: 'Context scoring stable', tokens: '2.36M tokens' },
+      { name: 'Agent 5 · Alert Generator', status: 'Healthy', cls: 'badge-success', latency: '301 ms', load: 59, detail: 'Analyst summaries generated', tokens: '1.43M tokens' },
+      { name: 'Agent 6 · Response Coordinator', status: 'Healthy', cls: 'badge-success', latency: '246 ms', load: 63, detail: 'Webhook routing and SLA tracking', tokens: '0.94M tokens' }
+    ];
+
+    const threatFeedBody = document.getElementById('threatFeedBody');
+    const agentPanel = document.getElementById('agentPanel');
+
+    function severityBadge(severity) {
+      const map = {
+        Critical: 'badge badge-critical',
+        High: 'badge badge-error',
+        Medium: 'badge badge-warning',
+        Low: 'badge badge-info'
+      };
+      return `<span class="${map[severity] || 'badge badge-info'}">${severity}</span>`;
+    }
+
+    function renderThreatFeed() {
+      threatFeedBody.innerHTML = threatFeed.map(item => `
+        <tr>
+          <td>
+            <div style="font-weight:600; margin-bottom:4px;">${item.title}</div>
+            <div class="mono">${item.id} • ${item.wallet}</div>
+          </td>
+          <td>${severityBadge(item.severity)}</td>
+          <td>${item.chain}</td>
+          <td><strong>${item.risk}</strong>/100</td>
+          <td>${item.loss}</td>
+          <td>${item.action}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAgents() {
+      agentPanel.innerHTML = agents.map(agent => `
+        <div class="agent-row">
+          <div class="agent-top">
+            <div>
+              <div class="agent-name">${agent.name}</div>
+              <div class="agent-meta">${agent.detail}</div>
+            </div>
+            <span class="badge ${agent.cls}">${agent.status}</span>
+          </div>
+          <div class="bar"><span style="width:${agent.load}%"></span></div>
+          <div class="agent-stats">
+            <span>Load ${agent.load}%</span>
+            <span>${agent.latency}</span>
+            <span>${agent.tokens}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    renderThreatFeed();
+    renderAgents();
+
+    let secondsAgo = 6;
+    setInterval(() => {
+      secondsAgo = secondsAgo >= 19 ? 4 : secondsAgo + 1;
+      document.getElementById('feedTimestamp').textContent = `Updated ${secondsAgo}s ago`;
+
+      const txBase = 48216 + Math.floor(Math.random() * 35);
+      const pass = (14.5 + Math.random() * 0.6).toFixed(1);
+      const crit = 18 + Math.floor(Math.random() * 3);
+      const latency = (1.72 + Math.random() * 0.18).toFixed(2);
+      const falsePos = (4.0 + Math.random() * 0.4).toFixed(1);
+      const escalations = 145 + Math.floor(Math.random() * 6);
+      const containment = (90.9 + Math.random() * 0.9).toFixed(1);
+
+      document.getElementById('txCount').textContent = txBase.toLocaleString();
+      document.getElementById('passRate').textContent = `${pass}%`;
+      document.getElementById('criticalCount').textContent = crit;
+      document.getElementById('latencyMetric').textContent = `${latency}s`;
+      document.getElementById('fpMetric').textContent = `${falsePos}%`;
+      document.getElementById('escalationMetric').textContent = escalations;
+      document.getElementById('containmentMetric').textContent = `${containment}%`;
+    }, 2400);
+  </script>
+</body>
+</html>
